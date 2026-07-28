@@ -26,14 +26,18 @@ SwiftData 模型定义在 `Stub/Models/ReceiptModels.swift`：
 - `TodoItem`：任务名、时长/次数、完成状态、`0...1` 进度和顺序。
 - `PrintHistoryEntry`：只在打印真正完成后记录；保存相册不写打印历史。
 
-`ContentView` 读取最近更新的收据；不存在时创建默认文档。收据编辑页面由多个按职责拆分的 SwiftUI 组件组成：`ReceiptEditorView` 负责页面编排、生命周期和持久化触发；`Views/Receipt/` 负责收据、分组、任务行和进度编辑；`PrintActionBar` 负责底部操作状态；`PrinterManagementSheet` 与 `Printing/PrinterManagementCoordinator` 负责设备管理界面和设备操作；`Services/PhotoLibrarySaver` 封装相册权限与保存。
+`ContentView` 按收据日期查询全部文档，在横向时间线中默认定位当天；当天不存在时创建一张全新的默认收据。每个时间线页面由 `ReceiptEditorView` 编排，当前页面可编辑，历史页面只读；时间线统一持有打印、相册保存和设备管理状态，并通过固定在底部的 `PrintActionBar` 操作当前停靠的收据。`Views/Receipt/` 负责收据、分组、任务行和进度编辑；`PrinterManagementSheet` 与 `Printing/PrinterManagementCoordinator` 负责设备管理界面和设备操作；`Services/PhotoLibrarySaver` 封装相册权限与保存。
 
 重要行为：
 
-- 每天日期变化后清空任务，保留三个空分组，为新一天重新规划。
+- 每天日期变化后保留旧收据，并创建一张使用默认品牌、副标题、随机口号、默认分组和空任务的新收据。
+- 收据时间线按日期从左到右排列；停靠页面始终居中，有相邻收据的一侧会露出一小段，中间页面左右两侧都会露出。
+- 历史收据不允许编辑任务或收据文字，但可以保存到相册和重新打印。
+- 保存、设备管理和打印操作栏固定在时间线底部，不随收据的横向翻页或纵向滚动移动。
 - 默认口号从固定英文列表随机选择。
 - 勾选任务会把进度设为 100%；取消勾选只取消完成标记，不回退进度。
 - 进度显示为固定宽度的 `[████░░░░░░]  40%`，百分比补齐三位，保证列对齐。
+- 屏幕任务行的勾选框、任务信息和进度仍在同一个水平容器内；任务信息使用固定 122pt 的两行列，任务名在上、时长/次数在下并左端对齐，完整进度列固定在右侧。
 - `PrintActionBar` 根据空闲、打印中和可取消状态展示相应操作；具体按钮主次和排列属于产品决策，见 `decisions.md`。
 
 ## 3. 收据渲染
@@ -46,7 +50,7 @@ SwiftData 模型定义在 `Stub/Models/ReceiptModels.swift`：
 - `render(document:)` 将 `scale = 1` 的图片阈值化并打包为 P1 使用的每行 48 字节、1-bit 位图。
 - 黑色像素为 `1`，每字节 MSB-first；打包时反转整行和行序，以抵消 P1 打印头方向和 Core Graphics 坐标方向。
 
-屏幕预览由 SwiftUI 实现，打印/相册由 Core Graphics 实现，两者不是同一棵视图树。内容边距、任务列宽、列间距和文字垂直对齐构成两条渲染路径的共享布局契约；具体取值以代码和测试为事实来源，决策原因见 `decisions.md`。
+屏幕预览由 SwiftUI 实现，打印/相册由 Core Graphics 实现，两者不是同一棵视图树。内容边距、勾选列宽、任务信息列宽、两行高度、进度列宽和文字垂直对齐构成两条渲染路径的共享布局契约；共享尺寸集中在 `ReceiptLayout`，具体取值以代码和测试为事实来源，决策原因见 `decisions.md`。
 
 已知技术债：屏幕与输出仍由两套布局代码绘制。以后调整 UI 时，必须同步检查 `RasterRenderer` 并用共享布局常量或快照测试约束。
 

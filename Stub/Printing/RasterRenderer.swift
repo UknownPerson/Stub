@@ -6,27 +6,57 @@ import UIKit
 /// P1 不接收图片文件；所有字体、分隔线和勾选框都必须先在手机上栅格化。
 enum RasterRenderer {
     static let width = P1Protocol.widthDots
-    // 这些列坐标与 ReceiptEditorView 的任务行保持一致：进度百分比的
-    // 右端与分组副标题的右端共用 width - margin 这条竖线。
-    // 与 ReceiptPaperView 的 18pt 内边距、TaskProgressView 的 122pt 固定列一致。
-    static let margin: CGFloat = 18
-    static let progressColumnWidth: CGFloat = 122
-    static let detailColumnWidth: CGFloat = 52
-    static let columnGap: CGFloat = 10
+    // 关键尺寸由屏幕与输出共用，避免手机上可见的任务文字和打印结果再次漂移。
+    static let margin = ReceiptLayout.paperMargin
+    static let progressColumnWidth = ReceiptLayout.progressColumnWidth
+    static let taskInformationColumnWidth = ReceiptLayout.taskInformationColumnWidth
+    private static let taskControlHeight: CGFloat = 32
 
-    static func progressColumnRect(atY y: CGFloat) -> CGRect {
-        CGRect(x: CGFloat(width) - margin - progressColumnWidth, y: y, width: progressColumnWidth, height: 32)
+    static func checkboxColumnRect(atY y: CGFloat) -> CGRect {
+        CGRect(
+            x: margin,
+            y: y + (ReceiptLayout.taskInformationHeight - taskControlHeight) / 2,
+            width: ReceiptLayout.taskCheckboxColumnWidth,
+            height: taskControlHeight
+        )
     }
 
-    static func detailColumnRect(atY y: CGFloat) -> CGRect {
-        let progressX = CGFloat(width) - margin - progressColumnWidth
-        return CGRect(x: progressX - columnGap - detailColumnWidth, y: y, width: detailColumnWidth, height: 32)
+    static func progressColumnRect(atY y: CGFloat) -> CGRect {
+        CGRect(
+            x: CGFloat(width) - margin - progressColumnWidth,
+            y: y + (ReceiptLayout.taskInformationHeight - taskControlHeight) / 2,
+            width: progressColumnWidth,
+            height: taskControlHeight
+        )
+    }
+
+    static func taskInformationRect(atY y: CGFloat) -> CGRect {
+        CGRect(
+            x: margin + ReceiptLayout.taskCheckboxColumnWidth,
+            y: y,
+            width: taskInformationColumnWidth,
+            height: ReceiptLayout.taskInformationHeight
+        )
     }
 
     static func taskTextRect(atY y: CGFloat) -> CGRect {
-        let taskX = margin + 32
-        let detailRect = detailColumnRect(atY: y)
-        return CGRect(x: taskX, y: y, width: detailRect.minX - columnGap - taskX, height: 32)
+        let information = taskInformationRect(atY: y)
+        return CGRect(
+            x: information.minX,
+            y: information.minY,
+            width: information.width,
+            height: ReceiptLayout.taskNameLineHeight
+        )
+    }
+
+    static func taskDetailRect(atY y: CGFloat) -> CGRect {
+        let information = taskInformationRect(atY: y)
+        return CGRect(
+            x: information.minX,
+            y: information.minY + ReceiptLayout.taskNameLineHeight,
+            width: information.width,
+            height: ReceiptLayout.taskDetailLineHeight
+        )
     }
 
     /// 生成收据图。scale=1 是喵喵机的 384 点打印源，scale=3 用于相册高分辨率保存。
@@ -54,7 +84,7 @@ enum RasterRenderer {
             y += 38
             draw(document.subtitle, at: CGPoint(x: margin, y: y), size: 16, weight: .light, centered: true, tracking: 3)
             y += 36
-            draw(ReceiptDocument.todayText(), at: CGPoint(x: margin, y: y), size: 28, weight: .bold)
+            draw(document.dateText, at: CGPoint(x: margin, y: y), size: 28, weight: .bold)
             y += 39
             // 屏幕端口号输入框有 10pt 的水平内边距；打印和相册也使用同一内边距，
             // 避免口号文字贴在黑条边缘而与 App 预览错位。
@@ -87,13 +117,13 @@ enum RasterRenderer {
                 y += 34
 
                 for item in section.items.sorted(by: { $0.order < $1.order }) {
-                    // SwiftUI 的任务行使用 HStack(alignment: .center)；输出端所有列也共享
-                    // 同一个 32pt 行中心，避免任务名和进度贴在行的上沿。
-                    draw("○", in: CGRect(x: margin, y: y, width: 32, height: 32), size: 25, weight: .regular, singleLine: true, verticallyCentered: true)
+                    // 两行任务信息占 36pt；勾选框与进度以这两行的整体中心对齐，
+                    // 但仍保留 44pt 行距，避免改变收据总高度和分组节奏。
+                    draw("○", in: checkboxColumnRect(atY: y), size: 25, weight: .regular, singleLine: true, verticallyCentered: true)
                     draw(item.text, in: taskTextRect(atY: y), size: 16, weight: .regular, singleLine: true, verticallyCentered: true)
                     if !item.detail.isEmpty {
-                        // 时长/次数是独立列，与手机端输入框的位置对应，不再拼接到任务名后面。
-                        draw(item.detail, in: detailColumnRect(atY: y), size: 13, weight: .regular, alignment: .right, singleLine: true, verticallyCentered: true)
+                        // 时长与任务名共用起点和列宽，打印结果复现手机上的上下信息组。
+                        draw(item.detail, in: taskDetailRect(atY: y), size: 13, weight: .regular, alignment: .left, singleLine: true, verticallyCentered: true)
                     }
                     // 固定列整体右对齐，百分比右端与 MUST DO / TRY TODO / Habits 对齐。
                     draw(item.progressDisplay, in: progressColumnRect(atY: y), size: 10, weight: .medium, alignment: .right, monospaced: true, singleLine: true, verticallyCentered: true)

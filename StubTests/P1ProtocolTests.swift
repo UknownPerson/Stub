@@ -16,19 +16,35 @@ final class P1ProtocolTests: XCTestCase {
         XCTAssertEqual(item.progressDisplay.count, TodoItem(text: "阅读", progress: 0.39).progressDisplay.count)
     }
 
-    func testPrintedProgressAndDetailColumnsShareScreenRightEdge() {
-        let progress = RasterRenderer.progressColumnRect(atY: 0)
+    func testPrintedTaskInformationUsesSharedColumnGeometry() {
+        let rowY: CGFloat = 7
+        let checkbox = RasterRenderer.checkboxColumnRect(atY: rowY)
+        let progress = RasterRenderer.progressColumnRect(atY: rowY)
+        let information = RasterRenderer.taskInformationRect(atY: rowY)
+        let task = RasterRenderer.taskTextRect(atY: rowY)
+        let detail = RasterRenderer.taskDetailRect(atY: rowY)
         let subtitleRightEdge = CGFloat(RasterRenderer.width) - RasterRenderer.margin
-        XCTAssertEqual(RasterRenderer.margin, 18, accuracy: 0.001)
-        XCTAssertEqual(progress.width, 122, accuracy: 0.001)
-        XCTAssertEqual(progress.maxX, subtitleRightEdge, accuracy: 0.001)
 
-        let detail = RasterRenderer.detailColumnRect(atY: 0)
-        XCTAssertEqual(detail.maxX + RasterRenderer.columnGap, progress.minX, accuracy: 0.001)
-        let task = RasterRenderer.taskTextRect(atY: 0)
-        XCTAssertGreaterThan(task.width, 0)
-        XCTAssertEqual(progress.midY, detail.midY, accuracy: 0.001)
-        XCTAssertEqual(progress.midY, task.midY, accuracy: 0.001)
+        XCTAssertEqual(RasterRenderer.margin, 18, accuracy: 0.001)
+        XCTAssertEqual(progress.width, ReceiptLayout.progressColumnWidth, accuracy: 0.001)
+        XCTAssertEqual(progress.maxX, subtitleRightEdge, accuracy: 0.001)
+        XCTAssertEqual(information.width, ReceiptLayout.taskInformationColumnWidth, accuracy: 0.001)
+        XCTAssertEqual(task.width, ReceiptLayout.taskInformationColumnWidth, accuracy: 0.001)
+        XCTAssertEqual(detail.width, ReceiptLayout.taskInformationColumnWidth, accuracy: 0.001)
+        XCTAssertEqual(task.minX, detail.minX, accuracy: 0.001)
+        XCTAssertEqual(task.maxY, detail.minY, accuracy: 0.001)
+        XCTAssertEqual(task.union(detail), information)
+        XCTAssertEqual(checkbox.midY, information.midY, accuracy: 0.001)
+        XCTAssertEqual(progress.midY, information.midY, accuracy: 0.001)
+        XCTAssertLessThanOrEqual(information.maxY, rowY + 44)
+    }
+
+    func testHistoryPageMarginPreservesFixedTaskColumnsOnNarrowScreens() {
+        XCTAssertEqual(ReceiptLayout.minimumEditableTaskRowWidth, 296, accuracy: 0.001)
+        XCTAssertEqual(ReceiptLayout.minimumReceiptPageWidth, 332, accuracy: 0.001)
+        XCTAssertEqual(ReceiptLayout.historyPageMargin(for: 375), 21, accuracy: 0.001)
+        XCTAssertEqual(ReceiptLayout.historyPageMargin(for: 390), 24, accuracy: 0.001)
+        XCTAssertEqual(ReceiptLayout.historyPageMargin(for: 402), 24, accuracy: 0.001)
     }
 
     func testCheckboxCompletesProgressWithoutResettingOnUncheck() {
@@ -50,6 +66,30 @@ final class P1ProtocolTests: XCTestCase {
 
         XCTAssertEqual(result.size.width, CGFloat(RasterRenderer.width * 3), accuracy: 0.001)
         XCTAssertEqual(result.size.height, 540, accuracy: 0.001)
+    }
+
+    @MainActor
+    func testLongTaskTextDoesNotChangePrintedReceiptDimensions() {
+        let shortItems = [
+            TodoItem(text: "三字项", detail: "1次", order: 0),
+            TodoItem(text: "七个汉字任务名称", detail: "30分钟", order: 1),
+        ]
+        let longItems = [
+            TodoItem(text: "这是一个超过任务信息列宽度的中文任务名称", detail: "每天三十分钟以上", order: 0),
+            TodoItem(text: "Mixed English 与中文任务名称", detail: "2 sessions", order: 1),
+        ]
+        let shortDocument = ReceiptDocument(
+            sections: [TodoSection(kind: .mustDo, order: 0, items: shortItems)]
+        )
+        let longDocument = ReceiptDocument(
+            sections: [TodoSection(kind: .mustDo, order: 0, items: longItems)]
+        )
+
+        let shortImage = RasterRenderer.renderImage(document: shortDocument)
+        let longImage = RasterRenderer.renderImage(document: longDocument)
+
+        XCTAssertEqual(longImage.size, shortImage.size)
+        XCTAssertEqual(longImage.size.width, CGFloat(RasterRenderer.width), accuracy: 0.001)
     }
 
     func testCRCRegistrationMatchesOfficialCapture() {

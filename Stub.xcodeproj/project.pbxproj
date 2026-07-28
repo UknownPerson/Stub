@@ -22,6 +22,7 @@
 		A1000001000000000000000F /* TodoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000012 /* TodoRow.swift */; };
 		A10000010000000000000010 /* PrinterManagementCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000013 /* PrinterManagementCoordinator.swift */; };
 		A10000010000000000000011 /* PhotoLibrarySaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000014 /* PhotoLibrarySaver.swift */; };
+		A10000010000000000000012 /* ReceiptLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000015 /* ReceiptLayout.swift */; };
 		A1000001000000000000000A /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000001000000000000000A /* XCTest.framework */; };
 		A1000001000000000000000B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000001000000000000000E /* Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -57,6 +58,7 @@
 		A20000010000000000000012 /* TodoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoRow.swift; sourceTree = "<group>"; };
 		A20000010000000000000013 /* PrinterManagementCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrinterManagementCoordinator.swift; sourceTree = "<group>"; };
 		A20000010000000000000014 /* PhotoLibrarySaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibrarySaver.swift; sourceTree = "<group>"; };
+		A20000010000000000000015 /* ReceiptLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptLayout.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -100,6 +102,7 @@
 			isa = PBXGroup;
 			children = (
 				A20000010000000000000001 /* StubApp.swift */,
+				A20000010000000000000015 /* ReceiptLayout.swift */,
 				A40000010000000000000005 /* Models */,
 				A40000010000000000000006 /* Views */,
 				A40000010000000000000007 /* Printing */,
@@ -296,6 +299,7 @@
 				A1000001000000000000000F /* TodoRow.swift in Sources */,
 				A10000010000000000000010 /* PrinterManagementCoordinator.swift in Sources */,
 				A10000010000000000000011 /* PhotoLibrarySaver.swift in Sources */,
+				A10000010000000000000012 /* ReceiptLayout.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
