@@ -85,6 +85,16 @@ SIGNING_MODE=auto ./scripts/build_ipa.sh
 
 脚本会自动选择 `/Applications/Xcode.app`，也可以通过 `DEVELOPER_DIR` 指定其他 Xcode。
 
+### 打包 Mac 安装镜像
+
+自动构建签名的 macOS Release 版本并生成可安装 DMG：
+
+```sh
+./scripts/build_macos_dmg.sh
+```
+
+生成文件为 `dist/Stub-macOS.dmg`。打开后，将 `Stub` 拖入“应用程序”即可安装。脚本默认构建当前 Mac 的架构，也可以通过 `DESTINATION`、`OUTPUT_DIR` 或 `DERIVED_DATA` 覆盖对应路径与目标。
+
 ### GitHub Actions 自动发布
 
 项目已配置 GitHub Actions。在 GitHub 上推送版本标签即可自动构建并创建 Release：

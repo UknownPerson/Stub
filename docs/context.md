@@ -11,6 +11,7 @@
 - 服务端 25 项测试、iPhone 17 Pro 模拟器 25 项测试、Mac Debug/Release 构建、依赖扫描和生产源码静态扫描均通过。
 - Apple 客户端修改仍需用户验收。Mac 首次运行启用沙箱的新构建时，旧未沙箱 SwiftData 不会迁移，可能需要重新登录并在设备页撤销旧 Mac 会话；服务器数据会重新下载。iPhone 与 Mac 的现有钥匙串令牌会在新构建首次解锁读取时升级访问级别。
 - Mac target 和 scheme 内部仍称 `StubMac`，但产品名、应用包名、Dock、菜单栏和 Finder 对用户统一显示为 `Stub`，与 iOS 版本一致。
+- 新增 `scripts/build_macos_dmg.sh`，自动构建并验证签名的 `Stub.app`，再生成带“应用程序”入口且通过镜像校验的 `dist/Stub-macOS.dmg`。
 
 ## 阶段 A 至阶段 D 已全部验收通过
 

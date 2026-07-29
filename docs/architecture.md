@@ -97,6 +97,7 @@ CRC32 只覆盖 payload，使用会话 seed；不能替换成普通无 seed CRC3
 - 最低系统：iOS 17。
 - 单元测试集中在 `StubTests/P1ProtocolTests.swift`，覆盖协议帧、CRC、走纸、关机值、进度行为和关键渲染坐标。
 - `scripts/build_ipa.sh` 默认生成未签名 `dist/Stub.ipa`，由 AltStore 重新签名。
+- `scripts/build_macos_dmg.sh` 构建当前 Mac 架构的签名 Release App，验证签名后生成并校验 `dist/Stub-macOS.dmg`；镜像内提供拖入“应用程序”的安装结构。
 - `.github/workflows/build-ipa-release.yml` 在推送 `v*` 标签时构建 IPA 并创建 GitHub Release。
 
 构建、验收和提交的协作流程以根目录 `AGENTS.md` 为准。
