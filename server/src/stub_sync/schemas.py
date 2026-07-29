@@ -25,6 +25,8 @@ class SectionKind(StrEnum):
 
 
 class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     username: str = Field(min_length=1, max_length=80)
     password: str = Field(min_length=8, max_length=256)
     device_name: str = Field(min_length=1, max_length=120)
@@ -47,6 +49,8 @@ class DeviceResponse(BaseModel):
 
 
 class SyncOperation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     operation_id: str = Field(min_length=36, max_length=36)
     entity_type: EntityType
     entity_id: str = Field(min_length=1, max_length=80)
@@ -54,7 +58,7 @@ class SyncOperation(BaseModel):
     field_name: str = Field(min_length=1, max_length=40)
     value: Any
     client_timestamp: datetime
-    client_sequence: int = Field(ge=0)
+    client_sequence: int = Field(ge=0, le=2_147_483_647)
 
     @field_validator("client_timestamp")
     @classmethod
@@ -76,7 +80,9 @@ class SyncOperation(BaseModel):
 
 
 class SyncRequest(BaseModel):
-    cursor: int = Field(ge=0)
+    model_config = ConfigDict(extra="forbid")
+
+    cursor: int = Field(ge=0, le=2_147_483_647)
     operations: list[SyncOperation] = Field(default_factory=list, max_length=500)
 
 

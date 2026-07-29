@@ -9,6 +9,7 @@ import os
 import uuid
 from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -17,6 +18,8 @@ SHANGHAI = ZoneInfo("Asia/Shanghai")
 
 class API:
     def __init__(self, base_url: str):
+        if urlsplit(base_url).scheme not in {"http", "https"}:
+            raise ValueError("Acceptance base URL must use HTTP or HTTPS")
         self.base_url = base_url.rstrip("/")
 
     def request(self, method: str, path: str, body=None, token=None, expected=(200,)):
@@ -26,7 +29,8 @@ class API:
         data = json.dumps(body).encode() if body is not None else None
         request = Request(self.base_url + path, data=data, headers=headers, method=method)
         try:
-            with urlopen(request, timeout=10) as response:
+            # The constructor allowlists HTTP(S), so urlopen cannot read local files.
+            with urlopen(request, timeout=10) as response:  # nosec B310
                 status = response.status
                 payload = response.read()
         except HTTPError as error:

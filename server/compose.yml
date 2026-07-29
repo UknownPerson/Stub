@@ -3,15 +3,28 @@ services:
     build:
       context: .
       args:
-        PYTHON_IMAGE: ${STUB_PYTHON_IMAGE:-python:3.13-slim}
+        PYTHON_IMAGE: ${STUB_PYTHON_IMAGE:-python:3.13.9-slim}
     environment:
       STUB_DATABASE_URL: ${STUB_DATABASE_URL}
+      STUB_ENVIRONMENT: ${STUB_ENVIRONMENT:-development}
+      # The published port is loopback-only, so forwarded client IPs can only
+      # arrive through the host's trusted Caddy proxy.
+      FORWARDED_ALLOW_IPS: ${STUB_FORWARDED_ALLOW_IPS:-*}
     depends_on:
       db:
         condition: service_healthy
     ports:
       - "127.0.0.1:${STUB_API_PORT:-18080}:8000"
     restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 30s

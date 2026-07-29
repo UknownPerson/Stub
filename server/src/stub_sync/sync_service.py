@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -47,6 +47,9 @@ ALLOWED_FIELDS = {
         "progress", "position", "deleted",
     },
 }
+MAX_FUTURE_CLOCK_SKEW = timedelta(minutes=5)
+MAX_SYNC_CHANGES = 500
+MAX_POSITION_MAGNITUDE = 1_000_000
 
 
 def _normalise_timestamp(value: datetime) -> datetime:
@@ -65,6 +68,10 @@ def _validate_operation(operation: SyncOperation) -> Any:
             422,
             "Operation day must match its Asia/Shanghai edit date",
         )
+    if _normalise_timestamp(operation.client_timestamp) > (
+        datetime.now(timezone.utc) + MAX_FUTURE_CLOCK_SKEW
+    ):
+        raise HTTPException(422, "client_timestamp is too far in the future")
     if operation.field_name not in ALLOWED_FIELDS[operation.entity_type]:
         raise HTTPException(422, f"Unsupported field for {operation.entity_type}")
 
@@ -82,8 +89,10 @@ def _validate_operation(operation: SyncOperation) -> Any:
             limit = 120 if operation.field_name == "title" else 160
             if not isinstance(value, str) or len(value) > limit:
                 raise HTTPException(422, "Section text field is invalid")
-        elif not isinstance(value, int):
+        elif not isinstance(value, int) or isinstance(value, bool):
             raise HTTPException(422, "Section position must be an integer")
+        elif abs(value) > MAX_POSITION_MAGNITUDE:
+            raise HTTPException(422, "Section position is out of range")
     else:
         try:
             uuid.UUID(operation.entity_id)
@@ -104,6 +113,8 @@ def _validate_operation(operation: SyncOperation) -> Any:
                 raise HTTPException(422, "Todo numeric field must be finite")
             if operation.field_name == "progress" and not 0 <= float(value) <= 1:
                 raise HTTPException(422, "Progress must be between 0 and 1")
+            if operation.field_name == "position" and abs(float(value)) > MAX_POSITION_MAGNITUDE:
+                raise HTTPException(422, "Todo position is out of range")
     return value
 
 
@@ -132,7 +143,8 @@ def _section(db: Session, receipt_id: str, kind: str) -> Section:
     section = db.scalar(
         select(Section).where(Section.receipt_id == receipt_id, Section.kind == kind)
     )
-    assert section is not None
+    if section is None:
+        raise RuntimeError("Receipt is missing a required section")
     return section
 
 
@@ -278,7 +290,8 @@ def sync(db: Session, user: User, device: DeviceSession, request: SyncRequest) -
     # Serializing an account's batch prevents duplicate daily receipts and
     # field-version races when two devices sync at the same moment.
     locked_user = db.scalar(select(User).where(User.id == user.id).with_for_update())
-    assert locked_user is not None
+    if locked_user is None:
+        raise RuntimeError("Authenticated user disappeared during sync")
     user = locked_user
     results = [apply_operation(db, user, device, operation) for operation in request.operations]
     db.flush()
@@ -296,6 +309,7 @@ def sync(db: Session, user: User, device: DeviceSession, request: SyncRequest) -
                 ChangeLog.applied.is_(True),
             )
             .order_by(ChangeLog.sequence)
+            .limit(MAX_SYNC_CHANGES)
         )
         changes = [
             ChangeResponse(
@@ -318,10 +332,11 @@ def sync(db: Session, user: User, device: DeviceSession, request: SyncRequest) -
             )
             for row in rows
         ]
+    response_cursor = changes[-1].sequence if changes else max_sequence
     return SyncResponse(
         operation_results=results,
         changes=changes,
-        cursor=max_sequence,
+        cursor=response_cursor,
         reset_required=reset_required,
         server_day=datetime.now(SHANGHAI).date(),
     )

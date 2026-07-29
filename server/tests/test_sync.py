@@ -191,6 +191,27 @@ def test_invalid_progress_is_rejected_without_partial_commit(client):
     assert snapshot["receipts"] == []
 
 
+def test_sql_metacharacters_round_trip_as_todo_text(client):
+    device = login(client)
+    todo_id = str(uuid.uuid4())
+    payload = "'); DROP TABLE users; --"
+    send(
+        client,
+        device["token"],
+        0,
+        [operation(entity_type="todo", entity_id=todo_id, field="text", value=payload)],
+    )
+
+    snapshot = client.get("/v1/snapshot", headers=headers(device["token"])).json()
+    item = next(
+        item
+        for receipt in snapshot["receipts"]
+        for section in receipt["sections"]
+        for item in section["items"]
+    )
+    assert item["text"] == payload
+
+
 def test_text_limits_match_database_columns(client):
     device = login(client)
     for candidate in [
@@ -231,6 +252,74 @@ def test_operation_cannot_edit_a_different_shanghai_day(client):
     )
     assert response.status_code == 422
     assert "Asia/Shanghai" in response.json()["detail"]
+
+
+def test_operation_rejects_timestamp_far_in_the_future(client):
+    device = login(client)
+    future = datetime.now(timezone.utc) + timedelta(days=2)
+    future_day = future.astimezone(timezone(timedelta(hours=8))).date().isoformat()
+    candidate = operation(
+        entity_type="receipt",
+        entity_id=future_day,
+        field="brand",
+        value="POISONED VERSION",
+        at=future,
+    )
+    candidate["day"] = future_day
+    response = client.post(
+        "/v1/sync",
+        headers=headers(device["token"]),
+        json={"cursor": 0, "operations": [candidate]},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"] == "client_timestamp is too far in the future"
+
+
+def test_numeric_values_are_bounded_before_database_write(client):
+    device = login(client)
+    candidate = operation(
+        entity_type="section",
+        entity_id="mustDo",
+        field="position",
+        value=2_147_483_648,
+        sequence=2_147_483_648,
+    )
+    response = client.post(
+        "/v1/sync",
+        headers=headers(device["token"]),
+        json={"cursor": 0, "operations": [candidate]},
+    )
+    assert response.status_code == 422
+
+
+def test_incremental_changes_are_paginated_without_skipping(client):
+    writer = login(client, "Writer")
+    first_batch = [
+        operation(
+            entity_type="todo",
+            entity_id=str(uuid.uuid4()),
+            field="text",
+            value=f"Task {index}",
+            sequence=index + 1,
+        )
+        for index in range(500)
+    ]
+    first = send(client, writer["token"], 0, first_batch)
+    final_operation = operation(
+        entity_type="todo",
+        entity_id=str(uuid.uuid4()),
+        field="text",
+        value="Task 500",
+        sequence=501,
+    )
+    send(client, writer["token"], first["cursor"], [final_operation])
+
+    observer = login(client, "Observer")
+    page_one = send(client, observer["token"], 0, [])
+    assert len(page_one["changes"]) == 500
+    page_two = send(client, observer["token"], page_one["cursor"], [])
+    assert len(page_two["changes"]) == 1
+    assert page_two["changes"][0]["operation_id"] == final_operation["operation_id"]
 
 
 def test_accounts_cannot_see_or_reuse_each_others_todo_ids(client, session_factory):

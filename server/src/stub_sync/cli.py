@@ -4,10 +4,10 @@ import argparse
 import getpass
 from datetime import timedelta
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 
 from .database import SessionLocal
-from .models import ChangeLog, User, utcnow
+from .models import ChangeLog, DeviceSession, User, utcnow
 from .security import hash_password
 
 
@@ -29,12 +29,22 @@ def create_user(username: str) -> None:
         db.commit()
 
 
-def reset_password(username: str) -> None:
-    with SessionLocal() as db:
+def reset_password(username: str, session_factory=SessionLocal) -> None:
+    with session_factory() as db:
         user = db.scalar(select(User).where(User.username == username))
         if not user:
             raise SystemExit(f"Unknown user: {username}")
         user.password_hash = hash_password(_password())
+        # Password reset is the account-recovery boundary; a previously stolen
+        # device bearer token must not remain valid afterwards.
+        db.execute(
+            update(DeviceSession)
+            .where(
+                DeviceSession.user_id == user.id,
+                DeviceSession.revoked_at.is_(None),
+            )
+            .values(revoked_at=utcnow())
+        )
         db.commit()
 
 

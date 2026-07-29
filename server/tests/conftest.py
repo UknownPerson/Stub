@@ -11,7 +11,7 @@ from sqlalchemy.pool import StaticPool
 from stub_sync.api import app
 from stub_sync.database import Base, get_db
 from stub_sync.models import User
-from stub_sync.security import hash_password
+from stub_sync.security import hash_password, login_rate_limiter
 
 
 @pytest.fixture()
@@ -44,6 +44,8 @@ def owner(db: Session) -> User:
 
 @pytest.fixture()
 def client(session_factory, owner) -> Generator[TestClient, None, None]:
+    login_rate_limiter.reset()
+
     def override_db():
         with session_factory() as session:
             yield session
@@ -52,6 +54,7 @@ def client(session_factory, owner) -> Generator[TestClient, None, None]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+    login_rate_limiter.reset()
 
 
 def login(client: TestClient, name: str = "Mac", platform: str = "macos") -> dict:

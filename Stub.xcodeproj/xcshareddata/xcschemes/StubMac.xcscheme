@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C50000010000000000000001"
-               BuildableName = "StubMac.app"
+               BuildableName = "Stub.app"
                BlueprintName = "StubMac"
                ReferencedContainer = "container:Stub.xcodeproj">
             </BuildableReference>
@@ -41,7 +41,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C50000010000000000000001"
-            BuildableName = "StubMac.app"
+            BuildableName = "Stub.app"
             BlueprintName = "StubMac"
             ReferencedContainer = "container:Stub.xcodeproj">
          </BuildableReference>
@@ -56,7 +56,7 @@
       <BuildableReference
          BuildableIdentifier = "primary"
          BlueprintIdentifier = "C50000010000000000000001"
-         BuildableName = "StubMac.app"
+         BuildableName = "Stub.app"
          BlueprintName = "StubMac"
          ReferencedContainer = "container:Stub.xcodeproj">
       </BuildableReference>

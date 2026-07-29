@@ -154,3 +154,12 @@ flowchart LR
 - `MacContentView` 使用日期侧边栏切换今日与历史；只有上海时区的今日收据可编辑。
 - `MacReceiptEditorView` 提供宽版收据画布、桌面输入控件、键盘命令和鼠标排序，不依赖 iOS 的 P1、相册或输出模块。
 - Mac 和 iPhone 使用不同的钥匙串 service，使两套 App 的设备会话可分别撤销。
+
+## 8. 安全边界
+
+- 所有动态数据库条件均通过 SQLAlchemy 表达式绑定参数；服务端不把外部输入拼接为 SQL。允许动态写入的字段先经过实体/字段允许列表和类型、长度、数值范围校验。
+- 登录按可信代理还原的来源地址限流，未知账号同样执行 Argon2；密码重置会撤销全部设备会话，空闲 180 天的会话拒绝访问。
+- 同步请求体最多 1 MiB、上传每批最多 500 项、下载每页最多 500 条；客户端时间最多领先服务器五分钟，避免恶意时钟永久占据冲突版本。
+- 生产环境关闭 OpenAPI 文档，Caddy 终止 TLS 并统一添加安全响应头；API 仍只绑定宿主机 loopback，PostgreSQL 不发布端口。
+- API 容器使用非 root 用户、只读根文件系统、无 Linux capabilities、`no-new-privileges` 和 PID 上限。生产镜像保留明确标签与回滚镜像。
+- Mac 使用 App Sandbox，只授予出站网络；iPhone 与 Mac 令牌均为 `WhenUnlockedThisDeviceOnly`。完整审计、验证证据和剩余风险见 `security.md`。

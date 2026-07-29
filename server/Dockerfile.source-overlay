@@ -1,0 +1,8 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+# Registry outages must not force an unreviewed dependency rebuild. This
+# overlay keeps the already-accepted dependency image and replaces only the
+# audited Python source; PYTHONPATH takes precedence over the installed wheel.
+COPY src /app/src
+ENV PYTHONPATH=/app/src

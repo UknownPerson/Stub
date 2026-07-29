@@ -218,11 +218,16 @@ final class SyncTokenStore: SyncTokenStoring {
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
             kSecReturnData as String: true,
+            kSecReturnAttributes as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne,
         ]
         var result: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
-              let data = result as? Data else { return nil }
+              let item = result as? [String: Any],
+              let data = item[kSecValueData as String] as? Data else { return nil }
+        let isHardened = item[kSecAttrAccessible as String] as? String
+            == kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String
+        guard isHardened || hardenAccessibility() else { return nil }
         return String(data: data, encoding: .utf8)
     }
 
@@ -237,7 +242,9 @@ final class SyncTokenStore: SyncTokenStoring {
         ]
         let attributes: [String: Any] = [
             kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+            // Sync runs only while the UI is active, so the bearer token does not
+            // need to remain readable while the phone or Mac is locked.
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
         ]
         let status = SecItemUpdate(identity as CFDictionary, attributes as CFDictionary)
         if status == errSecItemNotFound {
@@ -258,5 +265,19 @@ final class SyncTokenStore: SyncTokenStoring {
             kSecAttrAccount as String: account,
         ]
         SecItemDelete(query as CFDictionary)
+    }
+
+    private func hardenAccessibility() -> Bool {
+        let identity: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+        ]
+        let attributes: [String: Any] = [
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+        ]
+        // Existing installations may still hold the older after-first-unlock
+        // item. Upgrade it on the first successful unlocked read as well as save.
+        return SecItemUpdate(identity as CFDictionary, attributes as CFDictionary) == errSecSuccess
     }
 }
