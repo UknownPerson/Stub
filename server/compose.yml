@@ -1,0 +1,37 @@
+services:
+  api:
+    build:
+      context: .
+      args:
+        PYTHON_IMAGE: ${STUB_PYTHON_IMAGE:-python:3.13-slim}
+    environment:
+      STUB_DATABASE_URL: ${STUB_DATABASE_URL}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${STUB_API_PORT:-18080}:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  db:
+    image: ${STUB_POSTGRES_IMAGE:-postgres:18.4-alpine}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - stub_postgres:/var/lib/postgresql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  stub_postgres:

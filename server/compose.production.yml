@@ -1,0 +1,5 @@
+services:
+  api:
+    # Production reuses an explicitly tagged, already-tested image so a
+    # transient package-registry outage cannot change the deployed artifact.
+    image: ${STUB_API_IMAGE:?Set STUB_API_IMAGE in the production environment}
