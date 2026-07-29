@@ -4,11 +4,15 @@
 
 ## 1. 系统概览
 
-Stub 是一个 iOS 17+ 原生应用，用收据风格编辑每日 Todo，并直接连接 Paperang P1（喵喵机）打印。应用不需要账号、服务器或 iCloud；数据保存在本机，IPA 主要通过 AltStore 安装。
+Stub 是一组共用收据领域模型和自托管同步核心的原生 Apple 平台应用。iOS 17+ App 用收据风格编辑每日 Todo，并直接连接 Paperang P1（喵喵机）打印；macOS 14+ App 用桌面宽版画布规划当日任务，不承担打印和相册输出。
+
+仓库已经包含阶段 A 的自托管同步服务、阶段 B iPhone 同步客户端和阶段 C 原生 Mac 客户端。生产 HTTPS、正式环境和真机端到端流程均已在阶段 D 验收通过。整体方案与验收清单见 `mac-version-design.md`。
 
 ```mermaid
 flowchart LR
     UI[SwiftUI 收据编辑器] --> Model[SwiftData 本地模型]
+    Model --> Queue[待上传操作 / 同步游标]
+    Queue <-->|HTTPS 增量同步| API[FastAPI]
     Model --> Raster[RasterRenderer]
     Raster -->|384 点 1-bit 栅格| Print[P1Printer / CoreBluetooth]
     Raster -->|3 倍重新绘制| Photos[iOS 相册]
@@ -25,6 +29,8 @@ SwiftData 模型定义在 `Stub/Models/ReceiptModels.swift`：
 - `TodoSection`：`mustDo`、`tryTodo`、`routine`，各自保存标题、副标题、顺序和任务。
 - `TodoItem`：任务名、时长/次数、完成状态、`0...1` 进度和顺序。
 - `PrintHistoryEntry`：只在打印真正完成后记录；保存相册不写打印历史。
+- `SyncAccountState`：当前账号、设备、增量游标、客户端序号和已观察字段影子。
+- `PendingSyncOperation`：尚未得到服务器确认的字段操作；持久化保存以支持离线和超时重试。
 
 `ContentView` 按收据日期查询全部文档，在横向时间线中默认定位当天；当天不存在时创建一张全新的默认收据。每个时间线页面由 `ReceiptEditorView` 编排，当前页面可编辑，历史页面只读；时间线统一持有打印、相册保存和设备管理状态，并通过固定在底部的 `PrintActionBar` 操作当前停靠的收据。`Views/Receipt/` 负责收据、分组、任务行和进度编辑；`PrinterManagementSheet` 与 `Printing/PrinterManagementCoordinator` 负责设备管理界面和设备操作；`Services/PhotoLibrarySaver` 封装相册权限与保存。
 
@@ -94,3 +100,57 @@ CRC32 只覆盖 payload，使用会话 seed；不能替换成普通无 seed CRC3
 - `.github/workflows/build-ipa-release.yml` 在推送 `v*` 标签时构建 IPA 并创建 GitHub Release。
 
 构建、验收和提交的协作流程以根目录 `AGENTS.md` 为准。
+
+## 7. 自托管同步服务
+
+阶段 A 服务端位于 `server/`，使用 FastAPI、SQLAlchemy、Alembic 和 PostgreSQL。它已经实现，并通过本地自动化验证及 `blog-server` 隔离环境的真实 PostgreSQL 验收。阶段 B iPhone 客户端与阶段 C Mac 客户端接入同一契约；生产公网服务、跨设备同步、离线恢复、设备撤销、退出恢复和 iPhone 输出链路均已在阶段 D 通过用户验收。
+
+```mermaid
+flowchart LR
+    Client[iPhone / Mac SyncCoordinator] -->|Bearer 会话 + JSON| API[FastAPI]
+    API --> Auth[用户与设备会话]
+    API --> State[收据当前状态]
+    API --> Log[内部变更日志]
+    Auth --> DB[(PostgreSQL)]
+    State --> DB
+    Log --> DB
+```
+
+主要边界：
+
+- 所有数据按 `user_id` 隔离；首版只创建一个所有者账号，但不是全局匿名数据。
+- 用户名和密码只用于首次登录；密码使用 Argon2 哈希。
+- 每次登录签发独立的不透明设备会话，数据库只保存令牌 SHA-256 哈希；设备可以单独撤销。
+- 收据以“所有者 + ISO 日期”唯一，操作日期必须等于编辑时间在 `Asia/Shanghai` 对应的日期。
+- 客户端以最多 500 项的批次上传字段操作；操作 UUID 保证重试幂等。
+- 同一账号的同步事务通过用户行锁串行化，避免并发创建重复日收据或竞争字段版本。
+- 不同字段分别合并；同字段按编辑时间、客户端序号和设备 ID 的稳定顺序决胜，不按上传顺序。
+- 任务删除是终态，后续编辑不能让任务复活。
+- `change_log` 提供增量游标；管理命令清理 90 天前记录并推进完整重同步边界。
+- `/v1/snapshot` 返回当前非删除状态，`/v1/sync` 返回操作结果、增量变更、游标、上海日期和是否需要重建副本。
+
+管理入口：
+
+- `stub-sync-admin create-user`
+- `stub-sync-admin reset-password`
+- `stub-sync-admin prune-changes`
+
+容器基础编排定义在 `server/compose.yml`，生产镜像覆盖定义在 `server/compose.production.yml`。API 只映射到服务器 `127.0.0.1`，PostgreSQL 不映射宿主端口；现有 Caddy 为 `stub.freopen.uno` 提供 HTTPS 并反向代理到正式 API。容器启动时先执行 Alembic 迁移，再启动 API。
+
+`blog-server` 同时保留两个相互隔离的环境：阶段 A 验收环境使用 `stub-sync-stage-a`、`127.0.0.1:18080` 和独立数据卷；正式环境使用 `stub-sync-prod`、`127.0.0.1:18081` 和 `stub-sync-prod_stub_postgres`。正式环境复用显式标记并已验收的 API 镜像，避免部署时因外部包源波动生成不同构件；`server/scripts/acceptance_production.py` 会在公网 HTTPS 上验证双设备同步、撤销和重启持久化，并清理可见测试任务与测试会话。
+
+共享同步客户端位于 `Stub/Sync/`：
+
+- `SyncAPIClient` 固定连接 `https://stub.freopen.uno`，负责登录、设备、同步和快照 API，并使用服务器的 snake_case JSON 契约。
+- `SyncTokenStore` 只在 Apple 钥匙串保存不透明设备令牌。
+- `SyncCoordinator` 在主线程协调 SwiftData 投影、字段差异、持久化操作队列、增量拉取、冲突结果和快照重建。
+- 本地编辑先保存，再以 650ms 防抖上传；前台每四秒拉取，并在启动、回前台和网络恢复时立即同步。
+- 服务器变更按字段应用到本地模型；任务删除会同步删除 SwiftData 对象，打印历史不进入同步投影。
+
+原生 Mac 客户端位于 `StubMac/`，由 `StubMac` scheme 和 macOS target 构建：
+
+- `StubMacApp` 建立不含 `PrintHistoryEntry` 的 Mac SwiftData 容器，并复用共享 `SyncCoordinator`。
+- `MacRootView` 与 `MacSyncViews` 负责登录、初始数据准备和账号设备管理；固定服务器地址不出现在界面中。
+- `MacContentView` 使用日期侧边栏切换今日与历史；只有上海时区的今日收据可编辑。
+- `MacReceiptEditorView` 提供宽版收据画布、桌面输入控件、键盘命令和鼠标排序，不依赖 iOS 的 P1、相册或输出模块。
+- Mac 和 iPhone 使用不同的钥匙串 service，使两套 App 的设备会话可分别撤销。
