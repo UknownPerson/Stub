@@ -23,6 +23,20 @@
 		A10000010000000000000010 /* PrinterManagementCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000013 /* PrinterManagementCoordinator.swift */; };
 		A10000010000000000000011 /* PhotoLibrarySaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000014 /* PhotoLibrarySaver.swift */; };
 		A10000010000000000000012 /* ReceiptLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000015 /* ReceiptLayout.swift */; };
+		B10000010000000000000001 /* SyncModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* SyncModels.swift */; };
+		B10000010000000000000002 /* SyncAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000002 /* SyncAPIClient.swift */; };
+		B10000010000000000000003 /* SyncCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000003 /* SyncCoordinator.swift */; };
+		B10000010000000000000004 /* SyncViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000004 /* SyncViews.swift */; };
+		B10000010000000000000005 /* SyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000005 /* SyncTests.swift */; };
+		C10000010000000000000001 /* StubMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000001 /* StubMacApp.swift */; };
+		C10000010000000000000002 /* MacRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000002 /* MacRootView.swift */; };
+		C10000010000000000000003 /* MacSyncViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000003 /* MacSyncViews.swift */; };
+		C10000010000000000000004 /* MacReceiptEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000004 /* MacReceiptEditorView.swift */; };
+		C10000010000000000000005 /* ReceiptModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000002 /* ReceiptModels.swift */; };
+		C10000010000000000000006 /* SyncModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* SyncModels.swift */; };
+		C10000010000000000000007 /* SyncAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000002 /* SyncAPIClient.swift */; };
+		C10000010000000000000008 /* SyncCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000003 /* SyncCoordinator.swift */; };
+		C10000010000000000000009 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000001000000000000000E /* Assets.xcassets */; };
 		A1000001000000000000000A /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000001000000000000000A /* XCTest.framework */; };
 		A1000001000000000000000B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000001000000000000000E /* Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -59,6 +73,16 @@
 		A20000010000000000000013 /* PrinterManagementCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrinterManagementCoordinator.swift; sourceTree = "<group>"; };
 		A20000010000000000000014 /* PhotoLibrarySaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibrarySaver.swift; sourceTree = "<group>"; };
 		A20000010000000000000015 /* ReceiptLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptLayout.swift; sourceTree = "<group>"; };
+		B20000010000000000000001 /* SyncModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncModels.swift; sourceTree = "<group>"; };
+		B20000010000000000000002 /* SyncAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncAPIClient.swift; sourceTree = "<group>"; };
+		B20000010000000000000003 /* SyncCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCoordinator.swift; sourceTree = "<group>"; };
+		B20000010000000000000004 /* SyncViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sync/SyncViews.swift; sourceTree = "<group>"; };
+		B20000010000000000000005 /* SyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncTests.swift; sourceTree = "<group>"; };
+		C20000010000000000000001 /* StubMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubMacApp.swift; sourceTree = "<group>"; };
+		C20000010000000000000002 /* MacRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacRootView.swift; sourceTree = "<group>"; };
+		C20000010000000000000003 /* MacSyncViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSyncViews.swift; sourceTree = "<group>"; };
+		C20000010000000000000004 /* MacReceiptEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacReceiptEditorView.swift; sourceTree = "<group>"; };
+		C20000010000000000000005 /* StubMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StubMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,6 +101,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C30000010000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -92,6 +123,7 @@
 			isa = PBXGroup;
 			children = (
 				A40000010000000000000002 /* Stub */,
+				C40000010000000000000001 /* StubMac */,
 				A40000010000000000000003 /* StubTests */,
 				A40000010000000000000004 /* Products */,
 				8BBB2F87300A218F00F2CBE5 /* Recovered References */,
@@ -104,6 +136,7 @@
 				A20000010000000000000001 /* StubApp.swift */,
 				A20000010000000000000015 /* ReceiptLayout.swift */,
 				A40000010000000000000005 /* Models */,
+				B40000010000000000000001 /* Sync */,
 				A40000010000000000000006 /* Views */,
 				A40000010000000000000007 /* Printing */,
 				A40000010000000000000009 /* Services */,
@@ -117,6 +150,7 @@
 			isa = PBXGroup;
 			children = (
 				A20000010000000000000009 /* P1ProtocolTests.swift */,
+				B20000010000000000000005 /* SyncTests.swift */,
 			);
 			path = StubTests;
 			sourceTree = "<group>";
@@ -125,6 +159,7 @@
 			isa = PBXGroup;
 			children = (
 				A2000001000000000000000B /* Stub.app */,
+				C20000010000000000000005 /* StubMac.app */,
 				A2000001000000000000000C /* StubTests.xctest */,
 			);
 			name = Products;
@@ -145,6 +180,7 @@
 				A20000010000000000000004 /* ReceiptEditorView.swift */,
 				A2000001000000000000000F /* PrintActionBar.swift */,
 				A20000010000000000000010 /* PrinterManagementSheet.swift */,
+				B20000010000000000000004 /* SyncViews.swift */,
 				A40000010000000000000008 /* Receipt */,
 			);
 			path = Views;
@@ -177,6 +213,27 @@
 				A20000010000000000000014 /* PhotoLibrarySaver.swift */,
 			);
 			path = Services;
+			sourceTree = "<group>";
+		};
+		B40000010000000000000001 /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				B20000010000000000000001 /* SyncModels.swift */,
+				B20000010000000000000002 /* SyncAPIClient.swift */,
+				B20000010000000000000003 /* SyncCoordinator.swift */,
+			);
+			path = Sync;
+			sourceTree = "<group>";
+		};
+		C40000010000000000000001 /* StubMac */ = {
+			isa = PBXGroup;
+			children = (
+				C20000010000000000000001 /* StubMacApp.swift */,
+				C20000010000000000000002 /* MacRootView.swift */,
+				C20000010000000000000003 /* MacSyncViews.swift */,
+				C20000010000000000000004 /* MacReceiptEditorView.swift */,
+			);
+			path = StubMac;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -217,6 +274,23 @@
 			productReference = A2000001000000000000000C /* StubTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		C50000010000000000000001 /* StubMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C60000010000000000000001 /* Build configuration list for PBXNativeTarget "StubMac" */;
+			buildPhases = (
+				C30000010000000000000001 /* Sources */,
+				C30000010000000000000002 /* Frameworks */,
+				C30000010000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = StubMac;
+			productName = StubMac;
+			productReference = C20000010000000000000005 /* StubMac.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -231,6 +305,9 @@
 					A50000010000000000000002 = {
 						CreatedOnToolsVersion = 26.0;
 						TestTargetID = A50000010000000000000001;
+					};
+					C50000010000000000000001 = {
+						CreatedOnToolsVersion = 26.0;
 					};
 				};
 			};
@@ -250,6 +327,7 @@
 			targets = (
 				A50000010000000000000001 /* Stub */,
 				A50000010000000000000002 /* StubTests */,
+				C50000010000000000000001 /* StubMac */,
 			);
 		};
 /* End PBXProject section */
@@ -267,6 +345,14 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C30000010000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C10000010000000000000009 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -300,6 +386,10 @@
 				A10000010000000000000010 /* PrinterManagementCoordinator.swift in Sources */,
 				A10000010000000000000011 /* PhotoLibrarySaver.swift in Sources */,
 				A10000010000000000000012 /* ReceiptLayout.swift in Sources */,
+				B10000010000000000000001 /* SyncModels.swift in Sources */,
+				B10000010000000000000002 /* SyncAPIClient.swift in Sources */,
+				B10000010000000000000003 /* SyncCoordinator.swift in Sources */,
+				B10000010000000000000004 /* SyncViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -308,6 +398,22 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000010000000000000009 /* P1ProtocolTests.swift in Sources */,
+				B10000010000000000000005 /* SyncTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C30000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C10000010000000000000001 /* StubMacApp.swift in Sources */,
+				C10000010000000000000002 /* MacRootView.swift in Sources */,
+				C10000010000000000000003 /* MacSyncViews.swift in Sources */,
+				C10000010000000000000004 /* MacReceiptEditorView.swift in Sources */,
+				C10000010000000000000005 /* ReceiptModels.swift in Sources */,
+				C10000010000000000000006 /* SyncModels.swift in Sources */,
+				C10000010000000000000007 /* SyncAPIClient.swift in Sources */,
+				C10000010000000000000008 /* SyncCoordinator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -418,6 +524,64 @@
 			};
 			name = Release;
 		};
+		C80000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GJSBH2DVN8;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Stub;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.freopen.StubMac;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C80000010000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GJSBH2DVN8;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Stub;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.freopen.StubMac;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -444,6 +608,15 @@
 			buildConfigurations = (
 				A80000010000000000000005 /* Debug */,
 				A80000010000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C60000010000000000000001 /* Build configuration list for PBXNativeTarget "StubMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C80000010000000000000001 /* Debug */,
+				C80000010000000000000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

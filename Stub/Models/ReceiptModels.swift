@@ -71,9 +71,7 @@ final class ReceiptDocument {
     }
 
     static func todayText() -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyMMdd"
-        return formatter.string(from: .now)
+        ReceiptDay.displayString()
     }
 
     static func makeDefault() -> ReceiptDocument {
@@ -127,8 +125,14 @@ final class TodoItem {
     var order: Int
     var section: TodoSection?
 
-    init(text: String = "新的任务", detail: String = "", progress: Double = 0, order: Int = 0) {
-        self.id = UUID()
+    init(
+        id: UUID = UUID(),
+        text: String = "新的任务",
+        detail: String = "",
+        progress: Double = 0,
+        order: Int = 0
+    ) {
+        self.id = id
         self.text = text
         self.detail = detail
         self.isCompleted = false

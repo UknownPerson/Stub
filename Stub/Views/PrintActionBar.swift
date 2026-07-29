@@ -4,6 +4,7 @@ struct PrintActionBar: View {
     let state: PrintState
     let photoSaveState: PhotoSaveState
     let onManage: () -> Void
+    let onAccount: () -> Void
     let onSave: () -> Void
     let onPrint: () -> Void
     let onCancel: () -> Void
@@ -31,8 +32,8 @@ struct PrintActionBar: View {
                         .foregroundStyle(PaperangColors.mutedInk)
                 }
 
-                // 将两个次要操作并排放在上方，把主要的打印操作单独放在下方，
-                // 让打印按钮获得完整宽度并降低误触相邻按钮的概率。
+                // 次要操作集中在上方，把主要的打印操作单独放在下方，
+                // 让打印按钮获得完整宽度；账号入口只显示图标以保持紧凑。
                 VStack(spacing: 8) {
                     HStack(spacing: 8) {
                         Button(action: onSave) {
@@ -57,6 +58,16 @@ struct PrintActionBar: View {
                         }
                         .buttonStyle(.bordered)
                         .tint(PaperangColors.ink)
+
+                        Button(action: onAccount) {
+                            Image(systemName: "person.crop.circle")
+                                .font(.system(size: 20, weight: .semibold))
+                                .frame(width: 24)
+                                .padding(.vertical, 14)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(PaperangColors.ink)
+                        .accessibilityLabel("账号与设备")
                     }
 
                     Button(action: onPrint) {

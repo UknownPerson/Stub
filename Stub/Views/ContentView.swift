@@ -4,6 +4,7 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @EnvironmentObject private var syncCoordinator: SyncCoordinator
     @Query(sort: \ReceiptDocument.dateText, order: .forward) private var documents: [ReceiptDocument]
     @State private var selectedDocumentID: UUID?
     private let dayChangeTimer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
@@ -21,7 +22,10 @@ struct ContentView: View {
         .onAppear { ensureTodayDocument() }
         .onReceive(dayChangeTimer) { _ in ensureTodayDocument() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { ensureTodayDocument() }
+            if phase == .active {
+                ensureTodayDocument()
+                syncCoordinator.sceneBecameActive()
+            }
         }
         .onChange(of: documents.count) { _, _ in selectTodayIfNeeded() }
     }
@@ -36,6 +40,7 @@ struct ContentView: View {
         // 每天都是一张全新的收据；历史内容保留在原文档中，不再跨日清空。
         modelContext.insert(ReceiptDocument.makeDefault())
         try? modelContext.save()
+        syncCoordinator.localChangeOccurred()
         selectTodayIfNeeded()
     }
 
@@ -51,6 +56,7 @@ struct ContentView: View {
 
 struct ReceiptHistoryView: View {
     @Environment(\.modelContext) private var modelContext
+    @EnvironmentObject private var syncCoordinator: SyncCoordinator
     let documents: [ReceiptDocument]
     @Binding var selectedDocumentID: UUID?
     @StateObject private var printCoordinator = PrintCoordinator()
@@ -91,6 +97,7 @@ struct ReceiptHistoryView: View {
                 state: printCoordinator.state,
                 photoSaveState: photoSaveState,
                 onManage: { showPrinterManagement = true },
+                onAccount: { syncCoordinator.accountSheetPresented = true },
                 onSave: { saveSelectedReceiptToPhotos() },
                 onPrint: { printSelectedReceipt() },
                 onCancel: { printCoordinator.cancelPrint() }

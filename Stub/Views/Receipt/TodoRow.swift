@@ -3,6 +3,7 @@ import SwiftData
 
 struct TodoRow: View {
     @Environment(\.modelContext) private var modelContext
+    @EnvironmentObject private var syncCoordinator: SyncCoordinator
     @Bindable var item: TodoItem
     let isEditable: Bool
     let onDelete: () -> Void
@@ -39,6 +40,7 @@ struct TodoRow: View {
             ProgressEditorSheet(progress: item.clampedProgress) { newProgress in
                 item.progress = newProgress
                 try? modelContext.save()
+                syncCoordinator.localChangeOccurred()
             }
         }
     }
@@ -49,6 +51,7 @@ struct TodoRow: View {
             Button {
                 item.toggleCompletionFromCheckbox()
                 try? modelContext.save()
+                syncCoordinator.localChangeOccurred()
             } label: {
                 checkboxImage
             }
@@ -69,6 +72,9 @@ struct TodoRow: View {
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .frame(height: ReceiptLayout.taskNameLineHeight, alignment: .leading)
+                    .onChange(of: item.text) { _, value in
+                        item.text = SyncTextLimit.clamp(value, to: SyncTextLimit.todoText)
+                    }
             } else {
                 Text(item.text)
                     .font(.system(size: 16, weight: .regular))
@@ -89,6 +95,9 @@ struct TodoRow: View {
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .frame(height: ReceiptLayout.taskDetailLineHeight, alignment: .leading)
+                    .onChange(of: item.detail) { _, value in
+                        item.detail = SyncTextLimit.clamp(value, to: SyncTextLimit.todoDetail)
+                    }
             } else {
                 Text(item.detail)
                     .font(.system(size: 13, weight: .regular))

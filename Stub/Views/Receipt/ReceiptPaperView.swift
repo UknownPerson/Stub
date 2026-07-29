@@ -11,6 +11,9 @@ struct ReceiptPaperView: View {
                     .font(.system(size: 34, weight: .black, design: .rounded))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
+                    .onChange(of: document.brand) { _, value in
+                        document.brand = SyncTextLimit.clamp(value, to: SyncTextLimit.receiptBrand)
+                    }
             } else {
                 Text(document.brand)
                     .font(.system(size: 34, weight: .black, design: .rounded))
@@ -25,6 +28,9 @@ struct ReceiptPaperView: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 2)
+                    .onChange(of: document.subtitle) { _, value in
+                        document.subtitle = SyncTextLimit.clamp(value, to: SyncTextLimit.receiptText)
+                    }
             } else {
                 Text(document.subtitle)
                     .font(.system(size: 15, weight: .light, design: .rounded))
@@ -52,6 +58,9 @@ struct ReceiptPaperView: View {
                     .padding(.horizontal, 10)
                     .background(PaperangColors.ink)
                     .padding(.top, 8)
+                    .onChange(of: document.slogan) { _, value in
+                        document.slogan = SyncTextLimit.clamp(value, to: SyncTextLimit.receiptText)
+                    }
             } else {
                 Text(document.slogan)
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
@@ -77,6 +86,7 @@ struct ReceiptPaperView: View {
 }
 
 struct SectionEditorView: View {
+    @Environment(\.modelContext) private var modelContext
     @Bindable var section: TodoSection
     let isEditable: Bool
 
@@ -87,6 +97,9 @@ struct SectionEditorView: View {
                 if isEditable {
                     TextField("分组", text: $section.title)
                         .font(.system(size: 25, weight: .black, design: .rounded))
+                        .onChange(of: section.title) { _, value in
+                            section.title = SyncTextLimit.clamp(value, to: SyncTextLimit.sectionTitle)
+                        }
                 } else {
                     Text(section.title)
                         .font(.system(size: 25, weight: .black, design: .rounded))
@@ -96,6 +109,9 @@ struct SectionEditorView: View {
                     TextField("副标题", text: $section.subtitle)
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .multilineTextAlignment(.trailing)
+                        .onChange(of: section.subtitle) { _, value in
+                            section.subtitle = SyncTextLimit.clamp(value, to: SyncTextLimit.sectionSubtitle)
+                        }
                 } else {
                     Text(section.subtitle)
                         .font(.system(size: 13, weight: .bold, design: .rounded))
@@ -103,17 +119,19 @@ struct SectionEditorView: View {
                 }
             }
 
-            ForEach(section.items) { item in
-                TodoRow(item: item, isEditable: isEditable) {
-                    guard isEditable else { return }
-                    section.items.removeAll { $0.id == item.id }
-                    section.items.enumerated().forEach { section.items[$0.offset].order = $0.offset }
+            ForEach(orderedItems) { item in
+                if isEditable {
+                    taskRow(item)
+                        .draggable(item.id.uuidString.lowercased())
+                        .dropDestination(for: String.self) { identifiers, _ in
+                            guard let sourceID = identifiers.first.flatMap(UUID.init(uuidString:)) else {
+                                return false
+                            }
+                            return moveTask(sourceID: sourceID, to: item.id)
+                        }
+                } else {
+                    taskRow(item)
                 }
-            }
-            .onMove { offsets, destination in
-                guard isEditable else { return }
-                section.items.move(fromOffsets: offsets, toOffset: destination)
-                section.items.enumerated().forEach { section.items[$0.offset].order = $0.offset }
             }
 
             if isEditable {
@@ -131,5 +149,37 @@ struct SectionEditorView: View {
         }
         // 分组容器也必须占满收据宽度，否则任务行无法把进度列推到右侧。
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var orderedItems: [TodoItem] {
+        section.items.sorted { ($0.order, $0.id.uuidString) < ($1.order, $1.id.uuidString) }
+    }
+
+    private func taskRow(_ item: TodoItem) -> some View {
+        TodoRow(item: item, isEditable: isEditable) {
+            guard isEditable else { return }
+            let remainingItems = orderedItems.filter { $0.id != item.id }
+            section.items = remainingItems
+            modelContext.delete(item)
+            persistOrder(remainingItems)
+        }
+    }
+
+    private func moveTask(sourceID: UUID, to targetID: UUID) -> Bool {
+        var items = orderedItems
+        guard let sourceIndex = items.firstIndex(where: { $0.id == sourceID }),
+              let targetIndex = items.firstIndex(where: { $0.id == targetID }),
+              sourceIndex != targetIndex else { return false }
+
+        let moved = items.remove(at: sourceIndex)
+        items.insert(moved, at: min(targetIndex, items.count))
+        persistOrder(items)
+        return true
+    }
+
+    private func persistOrder(_ items: [TodoItem]) {
+        items.enumerated().forEach { $0.element.order = $0.offset }
+        section.items = items
+        try? modelContext.save()
     }
 }
