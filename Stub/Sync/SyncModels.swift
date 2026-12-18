@@ -340,6 +340,23 @@ enum ReceiptDay {
         return "20\(display.prefix(2))-\(display.dropFirst(2).prefix(2))-\(display.suffix(2))"
     }
 
+    static func localizedHistoryDate(fromDisplay display: String, locale: Locale = .current) -> String? {
+        guard let iso = isoString(fromDisplay: display) else { return nil }
+        let parser = ISO8601DateFormatter()
+        parser.formatOptions = [.withFullDate]
+        parser.timeZone = TimeZone(secondsFromGMT: 0)
+        guard let date = parser.date(from: iso),
+              parser.string(from: date) == iso else { return nil }
+
+        // A receipt is a calendar day, not an instant to convert to the device's time zone.
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = parser.timeZone
+        formatter.setLocalizedDateFormatFromTemplate("yyyyMMMd")
+        return formatter.string(from: date)
+    }
+
     static func displayString(fromISO iso: String) -> String? {
         let parts = iso.split(separator: "-")
         guard parts.count == 3, parts[0].count == 4 else { return nil }

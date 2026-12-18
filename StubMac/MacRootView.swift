@@ -117,18 +117,6 @@ private struct MacDateRow: View {
     }
 
     private var displayDate: String {
-        guard let iso = ReceiptDay.isoString(fromDisplay: document.dateText),
-              let date = ISO8601DateFormatter.stubDay.date(from: iso) else {
-            return document.dateText
-        }
-        return date.formatted(.dateTime.year().month().day())
+        ReceiptDay.localizedHistoryDate(fromDisplay: document.dateText) ?? document.dateText
     }
-}
-
-private extension ISO8601DateFormatter {
-    static let stubDay: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withFullDate]
-        return formatter
-    }()
 }

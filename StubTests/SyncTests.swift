@@ -15,6 +15,13 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(ReceiptDay.displayString(fromISO: "2026-07-29"), "260729")
     }
 
+    func testHistoryDatePreservesTheStoredCalendarDay() {
+        let locale = Locale(identifier: "en_GB")
+        XCTAssertEqual(ReceiptDay.localizedHistoryDate(fromDisplay: "260101", locale: locale), "1 Jan 2026")
+        XCTAssertEqual(ReceiptDay.localizedHistoryDate(fromDisplay: "240229", locale: locale), "29 Feb 2024")
+        XCTAssertNil(ReceiptDay.localizedHistoryDate(fromDisplay: "260229", locale: locale))
+    }
+
     func testSyncValuePreservesJSONScalarTypes() throws {
         let values: [SyncValue] = [
             .string("阅读"),
